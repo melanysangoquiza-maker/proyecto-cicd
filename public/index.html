@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Proyecto CI/CD - Formulario</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 480px; margin: 60px auto; padding: 0 20px; }
+    h1 { font-size: 22px; }
+    input { width: 100%; padding: 10px; margin: 10px 0; box-sizing: border-box; }
+    button { padding: 10px 18px; background: #2563eb; color: white; border: none; border-radius: 4px; cursor: pointer; }
+    button:hover { background: #1d4ed8; }
+    ul { margin-top: 20px; padding-left: 20px; }
+    #status { margin-top: 10px; font-size: 14px; color: #16a34a; }
+  </style>
+</head>
+<body>
+  <h1>Formulario - Proyecto CI/CD</h1>
+  <form id="entryForm">
+    <input type="text" id="nombre" placeholder="Escribe tu nombre" required />
+    <button type="submit">Subir</button>
+  </form>
+  <div id="status"></div>
+  <h2>Entradas guardadas</h2>
+  <ul id="lista"></ul>
+
+  <script>
+    const form = document.getElementById('entryForm');
+    const status = document.getElementById('status');
+    const lista = document.getElementById('lista');
+
+    async function cargarEntradas() {
+      const res = await fetch('/api/entries');
+      const data = await res.json();
+      lista.innerHTML = data.map(e => `<li>${e.nombre}</li>`).join('');
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const nombre = document.getElementById('nombre').value;
+      const res = await fetch('/api/entries', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nombre }),
+      });
+      if (res.ok) {
+        status.textContent = 'Guardado correctamente';
+        form.reset();
+        cargarEntradas();
+      } else {
+        status.textContent = 'Error al guardar';
+        status.style.color = 'red';
+      }
+    });
+
+    cargarEntradas();
+  </script>
+</body>
+</html>
