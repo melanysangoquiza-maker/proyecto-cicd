@@ -7,8 +7,11 @@ const FormEntrySchema = new mongoose.Schema(
       required: true,
       trim: true,
     },
-    // Campo de ejemplo para demostrar una migración futura:
-    // aceptaTerminos: { type: Boolean, default: false },
+    edad: {
+      type: Number,
+      required: false,
+      min: 0,
+    },
   },
   { timestamps: true }
 );

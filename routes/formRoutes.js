@@ -5,11 +5,11 @@ const FormEntry = require('../models/FormEntry');
 // Crear una nueva entrada (esto es lo que dispara el botón "Subir" del formulario)
 router.post('/', async (req, res) => {
   try {
-    const { nombre } = req.body;
+    const { nombre, edad } = req.body;
     if (!nombre || nombre.trim() === '') {
       return res.status(400).json({ error: 'El campo "nombre" es obligatorio' });
     }
-    const nuevaEntrada = await FormEntry.create({ nombre });
+    const nuevaEntrada = await FormEntry.create({ nombre, edad });
     res.status(201).json(nuevaEntrada);
   } catch (err) {
     res.status(500).json({ error: 'Error al guardar la entrada', detalle: err.message });

@@ -18,6 +18,7 @@
   <h1>Formulario - Proyecto CI/CD</h1>
   <form id="entryForm">
     <input type="text" id="nombre" placeholder="Escribe tu nombre" required />
+    <input type="number" id="edad" placeholder="Escribe tu edad" min="0" />
     <button type="submit">Subir</button>
   </form>
   <div id="status"></div>
@@ -32,19 +33,21 @@
     async function cargarEntradas() {
       const res = await fetch('/api/entries');
       const data = await res.json();
-      lista.innerHTML = data.map(e => `<li>${e.nombre}</li>`).join('');
+      lista.innerHTML = data.map(e => `<li>${e.nombre}${e.edad ? ' - ' + e.edad + ' años' : ''}</li>`).join('');
     }
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const nombre = document.getElementById('nombre').value;
+      const edad = document.getElementById('edad').value;
       const res = await fetch('/api/entries', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ nombre }),
+        body: JSON.stringify({ nombre, edad }),
       });
       if (res.ok) {
         status.textContent = 'Guardado correctamente';
+        status.style.color = '#16a34a';
         form.reset();
         cargarEntradas();
       } else {

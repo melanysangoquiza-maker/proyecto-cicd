@@ -5,12 +5,11 @@ const { MongoMemoryServer } = require('mongodb-memory-server');
 let mongoServer;
 let app;
 
-// Antes de todas las pruebas: levantamos un Mongo en memoria y apuntamos la app hacia él
 beforeAll(async () => {
   mongoServer = await MongoMemoryServer.create();
   process.env.MONGODB_URI = mongoServer.getUri();
   await mongoose.connect(process.env.MONGODB_URI);
-  app = require('../app'); // se importa después de fijar MONGODB_URI
+  app = require('../app');
 });
 
 afterAll(async () => {
@@ -34,10 +33,17 @@ describe('API /api/entries', () => {
     expect(res.body.length).toBe(0);
   });
 
-  test('POST /api/entries crea una nueva entrada', async () => {
-    const res = await request(app).post('/api/entries').send({ nombre: 'Cristian' });
+  test('POST /api/entries crea una nueva entrada con nombre y edad', async () => {
+    const res = await request(app).post('/api/entries').send({ nombre: 'Cristian', edad: 25 });
     expect(res.statusCode).toBe(201);
     expect(res.body.nombre).toBe('Cristian');
+    expect(res.body.edad).toBe(25);
+  });
+
+  test('POST /api/entries funciona sin edad (campo opcional)', async () => {
+    const res = await request(app).post('/api/entries').send({ nombre: 'Melany' });
+    expect(res.statusCode).toBe(201);
+    expect(res.body.nombre).toBe('Melany');
   });
 
   test('POST /api/entries falla si no se envía nombre', async () => {
@@ -46,7 +52,7 @@ describe('API /api/entries', () => {
   });
 
   test('GET /api/entries devuelve las entradas creadas', async () => {
-    await request(app).post('/api/entries').send({ nombre: 'Ana' });
+    await request(app).post('/api/entries').send({ nombre: 'Ana', edad: 30 });
     const res = await request(app).get('/api/entries');
     expect(res.body.length).toBe(1);
     expect(res.body[0].nombre).toBe('Ana');
